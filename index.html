@@ -455,7 +455,8 @@ const PROJECTS = [
   {
     title: "Early Detection of Superficial Spreading Melanoma with Machine Learning",
     field: "dermatology, computer vision",
-    team: ["Ishan Bojja", "Aadarsh Taleppady"]
+    team: ["Ishan Bojja", "Aadarsh Taleppady"],
+    url: "https://github.com/ISHANBOJJA/SSM-Diagnosis-ML"   // optional: add url to any project
   },
   {
     title: "Early Detection of Congenital Nystagmus with Artificial Intelligence",
@@ -495,6 +496,10 @@ const span = (cls, s) => `<span class="${cls}">${esc(s)}</span>`;
 const heading = () => PROFILE.birthYear ? `${PROFILE.name}, born ${PROFILE.birthYear}` : PROFILE.name;
 const emailAddr = () => PROFILE.email.join("@");
 const githubUrl = () => "https://github.com/" + PROFILE.github;
+// Only http(s) links are rendered, so a typo can't become a javascript: link.
+const isWebUrl = u => /^https?:\/\//i.test(u || "");
+const link = (u, text, cls) => `<a href="${esc(u)}"${cls ? ` class="${cls}"` : ""}>${esc(text === undefined ? u : text)}</a>`;
+const shortUrl = u => u.replace(/^https?:\/\/(www\.)?/i, "").replace(/\/$/, "");
 
 function renderSide() {
   const initials = PROFILE.name.split(/\s+/).map(w => w[0]).join("").slice(0, 2).toUpperCase();
@@ -531,11 +536,13 @@ function table(rows, cols, gap, rule) {
 }
 
 function formatList(items) {
-  const keys = ["title", "field", "team"];
+  const keys = ["title", "field", "team", "url"];
   const w = Math.max(...keys.map(k => k.length));
-  return items.map(p => keys.map(k => {
+  return items.map(p => keys.filter(k => k !== "url" || isWebUrl(p.url)).map(k => {
+    const label = esc(k.padEnd(w) + " : ");
+    if (k === "url") return label + link(p.url);
     const v = Array.isArray(p[k]) ? "{" + p[k].join(", ") + "}" : p[k];
-    return esc(k.padEnd(w) + " : " + v);
+    return label + esc(v);
   }).join("\n")).join("\n\n");
 }
 
@@ -543,15 +550,17 @@ function jq(items) {
   const key = k => span("k-key", JSON.stringify(k));
   const str = s => span("k-jstr", JSON.stringify(s));
   const b = s => span("k-bold", s);
-  return items.map(p => [
-    b("{"),
-    `  ${key("title")}: ${str(p.title)},`,
-    `  ${key("field")}: ${str(p.field)},`,
-    `  ${key("team")}: ${b("[")}`,
-    p.team.map(m => "    " + str(m)).join(",\n"),
-    `  ${b("]")}`,
-    b("}")
-  ].join("\n")).join("\n");
+  return items.map(p => {
+    const fields = [
+      `  ${key("title")}: ${str(p.title)}`,
+      `  ${key("field")}: ${str(p.field)}`,
+      `  ${key("team")}: ${b("[")}\n` +
+        p.team.map(m => "    " + str(m)).join(",\n") +
+        `\n  ${b("]")}`
+    ];
+    if (isWebUrl(p.url)) fields.push(`  ${key("url")}: ${link(p.url, JSON.stringify(p.url), "k-jstr")}`);
+    return [b("{"), fields.join(",\n"), b("}")].join("\n");
+  }).join("\n");
 }
 
 // Approximates PSReadLine's defaults: commands yellow, parameters and
@@ -642,6 +651,7 @@ function renderPlain() {
     return `<li>${esc(p.title)}` +
       `<span class="meta">${esc(p.field)}</span>` +
       (others.length ? `<span class="meta">with ${esc(others.join(", "))}</span>` : "") +
+      (isWebUrl(p.url) ? `<span class="meta">${link(p.url, shortUrl(p.url))}</span>` : "") +
       `</li>`;
   }).join("");
 
