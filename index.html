@@ -13,16 +13,16 @@
 <meta property="og:description" content="Bioinformatics and machine learning projects, science fair awards, and teaching work.">
 <meta property="og:image" content="https://ishanbojja.github.io/me.jpg">
 <meta name="twitter:card" content="summary">
-<meta name="theme-color" content="#12161d">
+<meta name="theme-color" content="#10141b">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' rx='2' fill='%23012456'/%3E%3Cpath d='M4 4.5 7.5 8 4 11.5M8.5 11.5H12' fill='none' stroke='%23fff' stroke-width='1.5'/%3E%3C/svg%3E">
 <script>
   // Set the view before first paint so a saved choice doesn't flash.
+  // The address can carry a view, a tab or both: #bash, #devices, #bash/devices.
   (function () {
-    var views = ["powershell", "bash", "plain"];
-    var v = location.hash.slice(1);
-    if (views.indexOf(v) === -1) {
-      try { v = localStorage.getItem("view"); } catch (e) { v = null; }
-    }
+    var views = ["powershell", "bash", "plain"], v = null;
+    var parts = location.hash.slice(1).toLowerCase().split("/");
+    for (var i = 0; i < parts.length; i++) if (views.indexOf(parts[i]) !== -1) v = parts[i];
+    if (!v) { try { v = localStorage.getItem("view"); } catch (e) { v = null; } }
     if (views.indexOf(v) !== -1) document.documentElement.setAttribute("data-view", v);
   })();
 </script>
@@ -37,17 +37,28 @@
 
   html[data-view="powershell"] {
     color-scheme: dark;
-    --page: #12161d;
+    --page: #10141b;
+    --glow-a: rgba(0, 120, 212, .20);
+    --glow-b: rgba(0, 183, 195, .09);
     --ui: #e3e6eb;
     --ui-dim: #8a929e;
     --ui-font: "Segoe UI Variable Text", "Segoe UI", system-ui, -apple-system, sans-serif;
     --name-weight: 600;
-    --radius: 0;
+    --radius: 8px;
+    --card-line: rgba(255, 255, 255, .09);
+    --win-line: rgba(255, 255, 255, .10);
+    --strip: rgba(30, 30, 32, .86);
+    --strip-h: 40px;
+    --strip-fg: #f3f3f3;
+    --strip-dim: #b3b3b3;
+    --tab-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' rx='2' fill='%232671be'/%3E%3Cpath d='M4 4.5 7.5 8 4 11.5M8.5 11.5H12' fill='none' stroke='%23fff' stroke-width='1.5'/%3E%3C/svg%3E");
     --bg: #012456;
     --fg: #eeedf0;
     --cmd: #f9f1a5;
     --dim: #9a9a9a;
     --str: #3a96dd;
+    --err: #ff7b7b;
+    --art: #61d6d6;
     --mono: Consolas, "Cascadia Mono", Menlo, "DejaVu Sans Mono", monospace;
     --size: 15px;
     --lh: 1.4;
@@ -57,16 +68,28 @@
   html[data-view="bash"] {
     color-scheme: dark;
     --page: #1a1819;
+    --glow-a: rgba(233, 84, 32, .12);
+    --glow-b: rgba(119, 33, 111, .20);
     --ui: #e7e4e6;
     --ui-dim: #8f8a8d;
     --ui-font: Ubuntu, system-ui, sans-serif;
     --name-weight: 500;
     --radius: 10px;
+    --card-line: rgba(255, 255, 255, .09);
+    --win-line: #000;
+    --strip: #2e2e2e;
+    --strip-h: 46px;
+    --strip-fg: #ffffff;
+    --strip-dim: #c0c0c0;
+    --tab-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect x='.75' y='1.75' width='14.5' height='12.5' rx='2.5' fill='%23300a24' stroke='%23c0c0c0' stroke-width='1.1'/%3E%3Cpath d='M4 6l2.5 2L4 10M8 10.5h4' fill='none' stroke='%23fff' stroke-width='1.3'/%3E%3C/svg%3E");
     --bg: #300a24;
     --fg: #ffffff;
+    --dim: #b0a8ad;
     --green: #8ae234;
     --blue: #729fcf;
     --jq-str: #4e9a06;
+    --err: #ffffff;
+    --art: #8ae234;
     --mono: "Ubuntu Mono", "DejaVu Sans Mono", monospace;
     --size: 17px;
     --lh: 1.3;
@@ -81,6 +104,7 @@
     --ui-font: var(--mono);
     --name-weight: 700;
     --radius: 3px;
+    --card-line: rgba(0, 0, 0, .16);
     --fg: #1a1a1a;
     --dim: #6b6b6b;
     --mono: ui-monospace, "SF Mono", Menlo, Consolas, "DejaVu Sans Mono", monospace;
@@ -95,6 +119,7 @@
       --page: #121212;
       --ui: #e6e6e6;
       --ui-dim: #949494;
+      --card-line: rgba(255, 255, 255, .18);
       --fg: #e6e6e6;
       --dim: #949494;
     }
@@ -109,6 +134,17 @@
     font-size: var(--size);
     line-height: var(--lh);
   }
+  /* soft light on the "desktop" behind the window (plain view has none) */
+  body::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    background:
+      radial-gradient(70vmax 48vmax at 0% 0%, var(--glow-a, transparent), transparent 70%),
+      radial-gradient(60vmax 44vmax at 100% 100%, var(--glow-b, transparent), transparent 70%);
+  }
 
   a {
     color: inherit;
@@ -117,11 +153,11 @@
   }
   a:focus-visible,
   button:focus-visible {
-    outline: 1px solid currentColor;
+    outline: 2px solid currentColor;
     outline-offset: 2px;
   }
 
-  /* layout: view switcher sits above the window, sidebar lines up with the window */
+  /* layout: game link above the sidebar, sidebar lines up with the window */
 
   .layout {
     --side: 236px;
@@ -131,11 +167,27 @@
     display: grid;
     grid-template-columns: var(--side) minmax(0, 1fr);
     grid-template-areas:
-      ".    views"
+      "game ."
       "side main";
     column-gap: var(--gap);
   }
   main { grid-area: main; min-width: 0; }
+
+  /* small link to the browser game, top left */
+  .game-nav { grid-area: game; margin-bottom: 12px; }
+  .game {
+    color: var(--ui-dim);
+    font: 13px / 1.4 var(--ui-font);
+    text-decoration-color: color-mix(in srgb, currentColor 40%, transparent);
+  }
+  .game::before {
+    content: "\25B6";
+    content: "\25B6" / "";
+    display: inline-block;
+    margin-right: 6px;
+    font-size: .75em;
+  }
+  .game:hover { color: var(--ui); text-decoration-color: currentColor; }
 
   /* sidebar */
 
@@ -196,82 +248,171 @@
   html[data-view="plain"] .side-rule { display: block; color: var(--dim); }
   html[data-view="plain"] .role { margin-top: 0; }
 
-  /* view switcher */
-
-  .views {
-    grid-area: views;
-    margin-bottom: 10px;
-    display: flex;
-    justify-content: flex-end;
-    font-size: 13px;
-    line-height: 1;
-  }
-  .views button {
-    font: inherit;
-    color: var(--ui-dim);
-    background: none;
-    border: 0;
-    padding: 6px 3px;
-    cursor: pointer;
-  }
-  .views button::before { content: "["; content: "[" / ""; visibility: hidden; }
-  .views button::after  { content: "]"; content: "]" / ""; visibility: hidden; }
-  .views button[aria-pressed="true"],
-  .views button:hover { color: var(--ui); }
-  .views button[aria-pressed="true"]::before,
-  .views button[aria-pressed="true"]::after { visibility: visible; }
-
-  /* window */
-
-  html[data-view="plain"] .win,
-  html:not([data-view="plain"]) .plain { display: none; }
+  /* window: tab strip (tabs left, views right), then the terminal */
 
   .win {
     overflow: hidden;
     border-radius: var(--radius);
-    box-shadow: 0 12px 36px rgba(0, 0, 0, .45);
+    background: var(--bg);
+    box-shadow: 0 0 0 1px var(--win-line), 0 24px 60px rgba(0, 0, 0, .45);
+  }
+  .strip {
+    position: relative;
+    display: flex;
+    align-items: flex-end;
+    min-height: var(--strip-h);
+    background: var(--strip);
+    color: var(--strip-fg);
+    font-family: var(--ui-font);
+    user-select: none;
+    -webkit-user-select: none;
+  }
+  html[data-view="powershell"] .strip {
+    -webkit-backdrop-filter: blur(24px) saturate(1.3);
+    backdrop-filter: blur(24px) saturate(1.3);
   }
 
-  .bar { display: flex; align-items: center; user-select: none; }
-  .bar .title { min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
-  .bar .btns { display: flex; }
-  .bar .btn { display: grid; place-items: center; }
-  .bar svg { display: block; }
-
-  html[data-view="powershell"] .win { border: 1px solid #3a3a3a; }
-  html[data-view="powershell"] .bar {
-    height: 32px;
+  .tabs {
+    display: flex;
+    align-items: flex-end;
+    align-self: stretch;
+    gap: 2px;
+    min-width: 0;
+    padding: 8px 0 0 10px;
+  }
+  .tabs [role="tab"] {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
     gap: 8px;
-    padding-left: 10px;
-    background: #fff;
-    color: #000;
-    font: 12px/1 "Segoe UI", system-ui, sans-serif;
+    height: 32px;
+    min-width: 0;
+    padding: 0 16px 0 12px;
+    border: 0;
+    border-radius: 8px 8px 0 0;
+    background: transparent;
+    color: var(--strip-dim);
+    font: 12.5px / 1 var(--ui-font);
+    white-space: nowrap;
+    cursor: pointer;
   }
-  html[data-view="powershell"] .bar .title { flex: 1; }
-  html[data-view="powershell"] .bar .btn { width: 46px; height: 32px; }
+  html[data-view="bash"] .tabs [role="tab"] { height: 36px; font-size: 13.5px; }
+  .tabs [role="tab"]:hover { color: var(--strip-fg); background: color-mix(in srgb, var(--strip-fg) 7%, transparent); }
+  .tabs [role="tab"][aria-selected="true"] { color: var(--strip-fg); background: var(--bg); }
+  .tabs [role="tab"]:focus-visible { outline-offset: -3px; }
+  /* curved feet so the open tab flows into the terminal below it */
+  .tabs [role="tab"][aria-selected="true"]::before,
+  .tabs [role="tab"][aria-selected="true"]::after {
+    content: "";
+    position: absolute;
+    bottom: 0;
+    width: 8px;
+    height: 8px;
+    pointer-events: none;
+  }
+  .tabs [role="tab"][aria-selected="true"]::before { left: -8px; background: radial-gradient(circle at 0 0, transparent 7.5px, var(--bg) 8px); }
+  .tabs [role="tab"][aria-selected="true"]::after { right: -8px; background: radial-gradient(circle at 100% 0, transparent 7.5px, var(--bg) 8px); }
+  .ti {
+    flex: none;
+    width: 16px;
+    height: 16px;
+    background: var(--tab-icon) center / contain no-repeat;
+  }
 
-  html[data-view="bash"] .win { border: 1px solid #000; }
-  html[data-view="bash"] .bar {
-    display: grid;
-    grid-template-columns: 1fr minmax(0, auto) 1fr;
-    height: 40px;
-    padding: 0 8px;
-    background: #303030;
-    color: #fff;
-    font: 500 14px/1 Ubuntu, system-ui, sans-serif;
+  .views {
+    display: flex;
+    align-items: center;
+    align-self: center;
+    gap: 8px;
+    margin: 0 10px 0 auto;
+    padding-left: 12px;
+    font: 12px / 1 var(--ui-font);
   }
-  html[data-view="bash"] .bar .btns { justify-self: end; gap: 10px; }
-  html[data-view="bash"] .bar .btn {
-    width: 24px; height: 24px;
-    border-radius: 50%;
-    background: #474747;
+  .views-label {
+    color: var(--strip-dim);
+    font-size: 11px;
+    letter-spacing: .08em;
+    text-transform: uppercase;
   }
+  .seg {
+    display: flex;
+    gap: 2px;
+    padding: 2px;
+    border-radius: 7px;
+    border: 1px solid color-mix(in srgb, var(--strip-fg) 10%, transparent);
+    background: color-mix(in srgb, var(--strip-fg) 5%, transparent);
+  }
+  html[data-view="bash"] .seg { border-radius: 999px; }
+  .views button {
+    padding: 6px 10px;
+    border: 0;
+    border-radius: 5px;
+    background: none;
+    color: var(--strip-dim);
+    font: inherit;
+    cursor: pointer;
+  }
+  html[data-view="bash"] .views button { border-radius: 999px; padding: 6px 12px; font-size: 12.5px; }
+  .views button:hover { color: var(--strip-fg); background: color-mix(in srgb, var(--strip-fg) 8%, transparent); }
+  .views button[aria-pressed="true"] {
+    color: var(--strip-fg);
+    background: color-mix(in srgb, var(--strip-fg) 16%, transparent);
+    box-shadow: 0 1px 2px rgba(0, 0, 0, .25);
+  }
+  .views button:focus-visible { outline-offset: -2px; }
+
+  .btns { display: flex; align-self: stretch; }
+  .btns .btn { display: grid; place-items: center; }
+  .btns svg { display: block; }
+  html[data-view="powershell"] .btns .btn { width: 46px; }
+  html[data-view="bash"] .btns { align-self: center; gap: 10px; padding-right: 12px; }
+  html[data-view="bash"] .btns .btn { width: 24px; height: 24px; border-radius: 50%; background: #474747; }
+
+  /* plain view: no window, just text tabs over the document */
+  html[data-view="plain"] .win { overflow: visible; border-radius: 0; background: none; box-shadow: none; }
+  html[data-view="plain"] .strip {
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 4px 16px;
+    min-height: 0;
+    margin-bottom: 18px;
+    border-bottom: 1px solid var(--card-line);
+    background: none;
+    color: var(--fg);
+    font-family: var(--mono);
+  }
+  html[data-view="plain"] .tabs { align-self: auto; gap: 18px; padding: 0; }
+  html[data-view="plain"] .tabs [role="tab"] {
+    height: auto;
+    padding: 10px 0;
+    border-radius: 0;
+    background: none;
+    color: var(--dim);
+    font: inherit;
+  }
+  html[data-view="plain"] .tabs [role="tab"][aria-selected="true"] { color: var(--fg); box-shadow: inset 0 -2px 0 currentColor; }
+  html[data-view="plain"] .tabs [role="tab"]::before,
+  html[data-view="plain"] .tabs [role="tab"]::after,
+  html[data-view="plain"] .ti,
+  html[data-view="plain"] .btns { display: none; }
+  html[data-view="plain"] .views { gap: 4px; margin: 0 0 0 auto; padding: 0; font: 13px / 1 var(--mono); }
+  html[data-view="plain"] .views-label { color: var(--dim); font-size: inherit; letter-spacing: 0; text-transform: none; }
+  html[data-view="plain"] .seg { gap: 0; padding: 0; border: 0; background: none; }
+  html[data-view="plain"] .views button { padding: 6px 3px; border-radius: 0; color: var(--dim); background: none; box-shadow: none; }
+  html[data-view="plain"] .views button::before { content: "["; content: "[" / ""; visibility: hidden; }
+  html[data-view="plain"] .views button::after { content: "]"; content: "]" / ""; visibility: hidden; }
+  html[data-view="plain"] .views button[aria-pressed="true"] { color: var(--fg); }
+  html[data-view="plain"] .views button[aria-pressed="true"]::before,
+  html[data-view="plain"] .views button[aria-pressed="true"]::after { visibility: visible; }
+
+  html[data-view="plain"] .term,
+  html:not([data-view="plain"]) .plain { display: none; }
 
   /* terminal */
 
   .term {
-    min-height: 60vh;
-    padding: 10px 14px 24px;
+    min-height: 62vh;
+    padding: 12px 16px 26px;
     background: var(--bg);
     color: var(--fg);
   }
@@ -287,6 +428,7 @@
     overflow-wrap: normal;
     overflow-x: auto;
   }
+  .term pre.table:focus-visible { outline: 1px dashed color-mix(in srgb, var(--fg) 50%, transparent); outline-offset: 3px; }
   /* PowerShell's Format-Table and Format-List print a blank line first */
   .term pre.pad { margin-top: calc(var(--lh) * 1em); }
   .term .block { margin-bottom: calc(var(--lh) * 1em); }
@@ -294,25 +436,79 @@
   .k-cmd  { color: var(--cmd); }
   .k-dim  { color: var(--dim); }
   .k-str  { color: var(--str); }
+  .k-err  { color: var(--err); }
   .k-user { color: var(--green); font-weight: 700; }
   .k-path { color: var(--blue); font-weight: 700; }
   .k-key  { color: var(--blue); font-weight: 700; }
   .k-jstr { color: var(--jq-str); }
   .k-bold { font-weight: 700; }
+  .k-fkey { color: var(--art); font-weight: 700; }
+
+  /* fastfetch-style spec sheet: picture left, specs right (stacks when narrow) */
+  .fetch {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    gap: calc(var(--lh) * .5em) 3ch;
+  }
+  .term .fetch pre.art { flex: none; color: var(--art); white-space: pre; overflow-wrap: normal; }
+  .term .fetch pre.info { flex: 1 1 30ch; min-width: 0; }
+  .sw {
+    display: inline-block;
+    width: 3ch;
+    height: 1.05em;
+    vertical-align: -.2em;
+  }
 
   .cursor {
     display: inline-block;
+    flex: none;
     width: .6em;
     background: var(--fg);
     animation: blink 1s steps(1) infinite;
   }
-  html[data-view="powershell"] .cursor { height: 2px; vertical-align: -.15em; }
-  html[data-view="bash"] .cursor { height: 1.1em; vertical-align: -.2em; }
+  html[data-view="powershell"] .cursor { height: 2px; vertical-align: -.15em; align-self: flex-end; margin-bottom: .3em; }
+  html[data-view="bash"] .cursor { height: 1.1em; vertical-align: -.2em; align-self: center; }
   @keyframes blink { 50% { opacity: 0; } }
+
+  /* the last prompt line takes typed commands */
+  .prompt-line {
+    display: flex;
+    align-items: baseline;
+    flex-wrap: wrap;
+    cursor: text;
+  }
+  .prompt-line .ps { white-space: pre-wrap; word-break: break-all; }
+  .prompt-line input {
+    flex: 1 1 8ch;
+    min-width: 8ch;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    outline: none;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    caret-color: var(--fg);
+  }
+  .prompt-line input::placeholder { color: var(--dim); opacity: .75; }
+  .prompt-line:focus-within input::placeholder { color: transparent; }
+  .prompt-line:focus-within .cursor,
+  .prompt-line.has-text .cursor { display: none; }
+  .prompt-line:has(input:focus-visible) { box-shadow: inset 3px 0 0 color-mix(in srgb, var(--fg) 45%, transparent); padding-left: 6px; margin-left: -6px; }
+  /* iOS zooms into inputs smaller than 16px */
+  @supports (-webkit-touch-callout: none) { .prompt-line input { font-size: 16px; } }
+  @media (pointer: fine) { .term { cursor: text; } .term a { cursor: pointer; } }
+
+  /* output slides in when a tab or view opens */
+  @keyframes rise { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+  .term.enter > .block,
+  .term.enter > .prompt-line { animation: rise .34s cubic-bezier(.2, .7, .2, 1) both; animation-delay: calc(var(--i, 0) * 45ms); }
+  .term > .block.typed { animation: rise .22s ease-out both; }
 
   /* plain */
 
-  .plain { padding-top: 8px; }
+  .plain { padding-top: 8px; max-width: 72ch; overflow-wrap: anywhere; }
   .plain h2 { margin: 0; font: inherit; }
   .plain .rule { color: var(--dim); margin-bottom: calc(var(--lh) * 1em); }
   .plain p { margin: 0 0 calc(var(--lh) * 1em); }
@@ -331,7 +527,7 @@
     .layout {
       max-width: var(--width);
       grid-template-columns: minmax(0, 1fr);
-      grid-template-areas: "side" "views" "main";
+      grid-template-areas: "game" "side" "main";
     }
     .side {
       position: static;
@@ -353,20 +549,28 @@
     .links li + li { margin-top: 0; }
   }
 
+  /* small screens: views sit above the tabs, window buttons go away */
   @media (max-width: 720px) {
     body { padding: 16px 12px 48px; }
     html[data-view="powershell"] { --size: 13.5px; }
     html[data-view="bash"] { --size: 15px; }
     html[data-view="plain"] { --size: 14px; }
-    .term { padding: 8px 10px 20px; }
-    html[data-view="powershell"] .bar .btn { width: 36px; }
+    .term { padding: 8px 10px 20px; min-height: 50vh; }
+    .strip { flex-wrap: wrap; }
+    .views { order: -1; flex: 1 0 100%; justify-content: flex-end; margin: 0; padding: 8px 8px 0; }
+    .views-label, .btns { display: none; }
+    html[data-view="plain"] .views { flex-basis: auto; order: 0; padding: 0; }
+  }
+  @media (max-width: 380px) {
+    .ti { display: none; }
+    .tabs [role="tab"] { padding: 0 12px; }
   }
 
   @media (prefers-reduced-motion: reduce) {
-    .cursor { animation: none; }
+    .cursor, .term.enter > .block, .term.enter > .prompt-line, .term > .block.typed { animation: none; }
   }
 
-  /* printing always gives the plain version */
+  /* printing gives the plain text of both tabs */
 
   @media print {
     html[data-view] {
@@ -380,32 +584,45 @@
       --lh: 1.45;
     }
     body { padding: 0; }
+    body::before, .photo, .game-nav, .strip, .term { display: none !important; }
     .layout { display: block; max-width: none; }
     .side { position: static; margin-bottom: 2em; }
-    .photo,
-    html[data-view] .views,
-    html[data-view] .win { display: none; }
-    html[data-view] .plain { display: block; padding-top: 0; }
+    .win { overflow: visible; background: none; box-shadow: none; border-radius: 0; }
+    .panel { background: none; }
+    html[data-view] .plain { display: block; padding-top: 0; max-width: none; }
+    .plain .pane[hidden] { display: block; margin-top: 2em; }
   }
 </style>
 </head>
 <body>
 
 <div class="layout">
+  <nav class="game-nav" aria-label="Game"><a class="game" id="game" href="nullride.html">Play NULLRIDE</a></nav>
   <aside class="side" id="side" aria-label="Profile"></aside>
-
-  <nav class="views" aria-label="View">
-    <button type="button" data-view="powershell">powershell</button>
-    <button type="button" data-view="bash">bash</button>
-    <button type="button" data-view="plain">plain</button>
-  </nav>
 
   <main>
     <div class="win">
-      <div class="bar" id="bar" aria-hidden="true"></div>
-      <div class="term" id="term"></div>
-    </div>
-    <article class="plain" id="doc"></article>
+        <div class="strip">
+          <div class="tabs" role="tablist" aria-label="Sections">
+            <button type="button" role="tab" id="tab-about" data-tab="about" aria-controls="panel" aria-selected="true"><span class="ti" aria-hidden="true"></span>About Me</button>
+            <button type="button" role="tab" id="tab-devices" data-tab="devices" aria-controls="panel" aria-selected="false" tabindex="-1"><span class="ti" aria-hidden="true"></span>My Devices</button>
+          </div>
+          <div class="views" role="group" aria-label="View as">
+            <span class="views-label" aria-hidden="true">view</span>
+            <span class="seg">
+              <button type="button" data-view="powershell">powershell</button>
+              <button type="button" data-view="bash">bash</button>
+              <button type="button" data-view="plain">plain</button>
+            </span>
+          </div>
+          <span class="btns" id="btns" aria-hidden="true"></span>
+        </div>
+        <div class="panel" id="panel" role="tabpanel" aria-labelledby="tab-about">
+          <div class="term" id="term"></div>
+          <!-- Not id="plain": the #plain link would scroll the page down to it. -->
+          <article class="plain" id="doc"></article>
+        </div>
+      </div>
     <noscript>
       <p>Ishan Bojja. Bioinformatics and machine learning. <a href="https://github.com/ISHANBOJJA">GitHub</a></p>
     </noscript>
@@ -481,16 +698,72 @@ const ACTIVITIES = [
   "Instructor, summer coding camp, 2026. 35 students, co-taught."
 ];
 
+// Browser game, shown as a small link at the top left.
+// "play" is a page in this repo, next to index.html.
+const GAMES = [
+  {
+    title: "NULLRIDE",
+    about: "3D bike arena game that runs in the browser. Every bike leaves a wall behind it; hit one and you're out.",
+    play: "nullride.html"
+  }
+];
+
+// "My Devices" tab. Leave details as "" if there's nothing to say.
+const DEVICES = [
+  { name: "HP Omen 16", type: "laptop", details: "RTX 4060 8 GB, 32 GB DDR5, 2 TB SSD" },
+  { name: "ClockworkPi uConsole", type: "handheld", details: "Raspberry Pi CM4 4 GB, Debian 13" },
+  { name: "Single board computers", type: "SBC", details: "" },
+  { name: "Flipper Zero", type: "multi-tool", details: "Sub-GHz radio, NFC, RFID, infrared" },
+  { name: "Anki Cozmo", type: "robot", details: "my pycozmo + Ollama autopilot project" },
+  { name: "3 spare phones", type: "phone", details: "for testing" },
+  { name: "Assorted Apple devices", type: "misc", details: "" }
+];
+
+// The spec sheet "fastfetch" prints on the My Devices tab, one per terminal.
+// art: "laptop" or "handheld".
+const FETCH = {
+  powershell: {
+    user: "ishan", host: "omen", art: "laptop",
+    info: [
+      ["OS", "Windows"],
+      ["Host", "HP Omen 16"],
+      ["GPU", "NVIDIA GeForce RTX 4060 Laptop GPU (8 GB)"],
+      ["Memory", "32 GB DDR5"],
+      ["Disk", "2 TB SSD"],
+      ["Shell", "Windows PowerShell 5.1"],
+      ["Terminal", "Windows Terminal"]
+    ]
+  },
+  bash: {
+    user: "ishan", host: "uconsole", art: "handheld",
+    info: [
+      ["OS", "Debian GNU/Linux 13 (trixie) aarch64"],
+      ["Host", "ClockworkPi uConsole"],
+      ["CPU", "Broadcom BCM2711 (4) @ 1.50 GHz"],
+      ["Memory", "4 GB"],
+      ["Shell", "bash"]
+    ]
+  }
+};
+
 // ---------------------------------------------------------------------------
 
 const VIEWS = ["powershell", "bash", "plain"];
+const TABS = ["about", "devices"];
 const root = document.documentElement;
-const side = document.getElementById("side");
-const bar = document.getElementById("bar");
-const term = document.getElementById("term");
+const $ = id => document.getElementById(id);
+const side = $("side");
+const gameLink = $("game");
+const term = $("term");
 // Not id="plain": the #plain link would scroll the page down to it.
-const plain = document.getElementById("doc");
+const plain = $("doc");
+const panel = $("panel");
+const btnsEl = $("btns");
 const themeColor = document.querySelector('meta[name="theme-color"]');
+const reduceMotion = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+let view = VIEWS.includes(root.getAttribute("data-view")) ? root.getAttribute("data-view") : "powershell";
+let tab = "about";
 
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 const span = (cls, s) => `<span class="${cls}">${esc(s)}</span>`;
@@ -499,8 +772,14 @@ const emailAddr = () => PROFILE.email.join("@");
 const githubUrl = () => "https://github.com/" + PROFILE.github;
 // Only http(s) links are rendered, so a typo can't become a javascript: link.
 const isWebUrl = u => /^https?:\/\//i.test(u || "");
+// Game links must be a plain .html page inside this site (no schemes, no "..").
+const isPage = u => /^[\w-]+(\/[\w-]+)*\.html$/i.test(u || "");
 const link = (u, text, cls) => `<a href="${esc(u)}"${cls ? ` class="${cls}"` : ""}>${esc(text === undefined ? u : text)}</a>`;
 const shortUrl = u => u.replace(/^https?:\/\/(www\.)?/i, "").replace(/\/$/, "");
+const cell = (r, c) => String(r[c] == null ? "" : r[c]);
+
+
+// ---- sidebar and game link
 
 function renderSide() {
   const initials = PROFILE.name.split(/\s+/).map(w => w[0]).join("").slice(0, 2).toUpperCase();
@@ -525,14 +804,24 @@ function renderSide() {
   if (img) img.addEventListener("error", () => img.remove());
 }
 
+function renderGameLink() {
+  const g = GAMES.find(x => isPage(x.play));
+  if (!g) { gameLink.parentElement.hidden = true; return; }
+  gameLink.href = g.play;
+  gameLink.textContent = "Play " + g.title;
+  if (g.about) gameLink.title = g.about;
+}
+
+// ---- terminal output
+
 // PowerShell's Format-Table uses one space between columns and a dashed rule;
 // `column -t` uses two spaces and no rule.
 function table(rows, cols, gap, rule) {
-  const width = cols.map(c => Math.max(c.length, ...rows.map(r => r[c].length)));
+  const width = cols.map(c => Math.max(c.length, ...rows.map(r => cell(r, c).length)));
   const fmt = cells => cells.map((s, i) => s.padEnd(width[i])).join(" ".repeat(gap)).trimEnd();
   const lines = [fmt(cols)];
   if (rule) lines.push(fmt(cols.map(c => "-".repeat(c.length))));
-  rows.forEach(r => lines.push(fmt(cols.map(c => r[c]))));
+  rows.forEach(r => lines.push(fmt(cols.map(c => cell(r, c)))));
   return esc(lines.join("\n"));
 }
 
@@ -568,7 +857,7 @@ function jq(items) {
 // pipes gray, quoted strings cyan, plain arguments uncolored.
 function psHighlight(line) {
   let atCommand = true;
-  return line.match(/"[^"]*"|'[^']*'|\S+/g).map(t => {
+  return (line.match(/"[^"]*"|'[^']*'|\S+/g) || []).map(t => {
     if (t === "|") { atCommand = true; return span("k-dim", t); }
     if (atCommand) { atCommand = false; return span("k-cmd", t); }
     if (t[0] === '"' || t[0] === "'") return span("k-str", t);
@@ -577,68 +866,151 @@ function psHighlight(line) {
   }).join(" ");
 }
 
-const aboutText = () => esc([heading(), "=".repeat(heading().length), ""].concat(ABOUT.join("\n\n")).join("\n"));
+const aboutRaw = () => [heading(), "=".repeat(heading().length), ""].concat(ABOUT.join("\n\n")).join("\n");
+const aboutText = () => esc(aboutRaw());
 const activitiesText = () => esc(ACTIVITIES.join("\n"));
 const AWARD_COLS = ["year", "award", "scope"];
+const DEVICE_COLS = ["name", "type", "details"];
+
+// Original pictures for the spec sheet (no logos).
+const ART = {
+  laptop: [
+    "   .--------------------------.",
+    "   | .----------------------. |",
+    "   | |                      | |",
+    "   | |  >_                  | |",
+    "   | |                      | |",
+    "   | '----------------------' |",
+    "  _'--------------------------'_",
+    " / :::::::::::::::::::::::::::: \\",
+    "'--------------------------------'"
+  ],
+  handheld: [
+    " .------------------------------.",
+    " | .--------------------------. |",
+    " | | $ _                      | |",
+    " | |                          | |",
+    " | |                          | |",
+    " | '--------------------------' |",
+    " |  +          (o)        o o   |",
+    " | :::::::::::::::::::::::::::: |",
+    " | :::::::::::::::::::::::::::: |",
+    " '------------------------------'"
+  ]
+};
+// Terminal color palettes: Windows Terminal's Campbell and GNOME's Tango.
+const SWATCH = {
+  powershell: ["#0c0c0c", "#c50f1f", "#13a10e", "#c19c00", "#0037da", "#881798", "#3a96dd", "#cccccc",
+               "#767676", "#e74856", "#16c60c", "#f9f1a5", "#3b78ff", "#b4009e", "#61d6d6", "#f2f2f2"],
+  bash:       ["#2e3436", "#cc0000", "#4e9a06", "#c4a000", "#3465a4", "#75507b", "#06989a", "#d3d7cf",
+               "#555753", "#ef2929", "#8ae234", "#fce94f", "#729fcf", "#ad7fa8", "#34e2e2", "#eeeeec"]
+};
+
+function fetchBlock(name) {
+  const f = FETCH[name];
+  if (!f) return "";
+  const title = `${f.user}@${f.host}`;
+  const sw = from => SWATCH[name].slice(from, from + 8).map(c => `<span class="sw" style="background:${c}"></span>`).join("");
+  const info = [
+    span("k-fkey", f.user) + "@" + span("k-fkey", f.host),
+    esc("-".repeat(title.length)),
+    ...f.info.map(([k, v]) => span("k-fkey", k) + ": " + esc(v)),
+    "",
+    sw(0),
+    sw(8)
+  ].join("\n");
+  return `<div class="fetch"><pre class="art" aria-hidden="true">${esc((ART[f.art] || []).join("\n"))}</pre><pre class="info">${info}</pre></div>`;
+}
+
+// Files the terminals pretend to have; `ls` and `cat` use these.
+const csvCell = s => /[",\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
+function files(name) {
+  const devFile = name === "powershell" ? "devices.csv" : "devices.tsv";
+  const sep = name === "powershell" ? "," : "\t";
+  const q = name === "powershell" ? csvCell : s => s;
+  return {
+    "about.txt": aboutRaw(),
+    "activities.txt": ACTIVITIES.join("\n"),
+    "awards.tsv": [AWARD_COLS.join("\t")].concat(AWARDS.map(a => AWARD_COLS.map(c => cell(a, c)).join("\t"))).join("\n"),
+    [devFile]: [DEVICE_COLS.join(sep)].concat(DEVICES.map(d => DEVICE_COLS.map(c => q(cell(d, c))).join(sep))).join("\n"),
+    "projects.json": JSON.stringify(PROJECTS, null, 2)
+  };
+}
 
 const svg = (size, body) =>
   `<svg width="${size}" height="${size}" viewBox="0 0 10 10" fill="none" stroke="currentColor">${body}</svg>`;
 
-// Each session entry: [command, output, classes for the output block]
+// Each session entry: [command, output, classes for the output block].
+// The class "raw" means the output is already a block of its own (no <pre>).
 const SHELLS = {
   powershell: {
-    bar: () =>
-      `<svg width="16" height="16" viewBox="0 0 16 16"><rect width="16" height="16" rx="2" fill="#2671be"/>` +
-      `<path d="M4 4.5 7.5 8 4 11.5M8.5 11.5H12" fill="none" stroke="#fff" stroke-width="1.5"/></svg>` +
-      `<span class="title">Windows PowerShell</span>` +
-      `<span class="btns">` +
-        `<span class="btn">${svg(10, '<path d="M0 5.5h10"/>')}</span>` +
-        `<span class="btn">${svg(10, '<rect x=".5" y=".5" width="9" height="9"/>')}</span>` +
-        `<span class="btn">${svg(10, '<path d="M0 0l10 10M10 0L0 10"/>')}</span>` +
-      `</span>`,
+    buttons: () =>
+      `<span class="btn">${svg(10, '<path d="M0 5.5h10"/>')}</span>` +
+      `<span class="btn">${svg(10, '<rect x=".5" y=".5" width="9" height="9"/>')}</span>` +
+      `<span class="btn">${svg(10, '<path d="M0 0l10 10M10 0L0 10"/>')}</span>`,
     banner: "Windows PowerShell\nCopyright (C) Microsoft Corporation. All rights reserved.",
     prompt: () => esc(`PS C:\\Users\\${PROFILE.name.split(" ")[0]}\\portfolio> `),
+    cwd: () => `C:\\Users\\${PROFILE.name.split(" ")[0]}\\portfolio`,
     highlight: psHighlight,
-    session: () => [
+    about: () => [
       ["Get-Content .\\about.txt", aboutText()],
       ['Import-Csv .\\awards.tsv -Delimiter "`t" | Format-Table -AutoSize', table(AWARDS, AWARD_COLS, 1, true), "table pad"],
       ["Get-Content .\\projects.json -Raw | ConvertFrom-Json | Format-List", formatList(PROJECTS), "pad"],
       ["Get-Content .\\activities.txt", activitiesText()]
+    ],
+    devices: () => [
+      ["fastfetch", fetchBlock("powershell"), "raw"],
+      ["Import-Csv .\\devices.csv | Format-Table -AutoSize", table(DEVICES, DEVICE_COLS, 1, true), "table pad"]
     ]
   },
   bash: {
-    bar: () =>
-      `<span></span>` +
-      `<span class="title">${esc(`${PROFILE.user}@${PROFILE.host}: ~/portfolio`)}</span>` +
-      `<span class="btns">` +
-        `<span class="btn">${svg(8, '<path d="M1 8.5h8" stroke-width="1.5"/>')}</span>` +
-        `<span class="btn">${svg(8, '<rect x="1" y="1" width="8" height="8" stroke-width="1.5"/>')}</span>` +
-        `<span class="btn">${svg(8, '<path d="M1 1l8 8M9 1L1 9" stroke-width="1.5"/>')}</span>` +
-      `</span>`,
+    buttons: () =>
+      `<span class="btn">${svg(8, '<path d="M1 8.5h8" stroke-width="1.5"/>')}</span>` +
+      `<span class="btn">${svg(8, '<rect x="1" y="1" width="8" height="8" stroke-width="1.5"/>')}</span>` +
+      `<span class="btn">${svg(8, '<path d="M1 1l8 8M9 1L1 9" stroke-width="1.5"/>')}</span>`,
     banner: null,
     prompt: () => span("k-user", `${PROFILE.user}@${PROFILE.host}`) + ":" + span("k-path", "~/portfolio") + "$ ",
+    cwd: () => `/home/${PROFILE.user}/portfolio`,
     highlight: esc,
-    session: () => [
+    about: () => [
       ["cat about.txt", aboutText()],
       ["column -t -s $'\\t' awards.tsv", table(AWARDS, AWARD_COLS, 2, false), "table"],
       ["jq '.[]' projects.json", jq(PROJECTS)],
       ["cat activities.txt", activitiesText()]
+    ],
+    devices: () => [
+      ["ssh uconsole fastfetch", fetchBlock("bash"), "raw"],
+      ["column -t -s $'\\t' devices.tsv", table(DEVICES, DEVICE_COLS, 2, false), "table"]
     ]
   }
 };
 
-function renderTerminal(name) {
-  const s = SHELLS[name];
-  bar.innerHTML = s.bar();
-  let html = "";
-  if (s.banner) html += `<div class="block"><pre>${esc(s.banner)}</pre></div>`;
-  for (const [cmd, out, cls] of s.session()) {
-    html += `<div class="block"><pre class="cmd">${s.prompt()}${s.highlight(cmd)}</pre>` +
-            `<pre${cls ? ` class="${cls}"` : ""}>${out}</pre></div>`;
-  }
-  html += `<pre class="cmd">${s.prompt()}<span class="cursor" aria-hidden="true"></span></pre>`;
+// Wide tables scroll sideways on small screens, so they take keyboard focus too.
+const pre = (out, cls) => `<pre${cls ? ` class="${cls}"` : ""}${/\btable\b/.test(cls || "") ? ' tabindex="0"' : ""}>${out}</pre>`;
+
+const entry = (s, cmd, out, cls, i, extra = "") =>
+  `<div class="block${extra}"${i == null ? "" : ` style="--i:${i}"`}><pre class="cmd">${s.prompt()}${cmd ? s.highlight(cmd) : ""}</pre>` +
+  (out == null || out === "" ? "" : cls === "raw" ? out : pre(out, cls)) + `</div>`;
+
+const promptLine = (s, i) =>
+  `<label class="prompt-line" style="--i:${i}"><span class="ps">${s.prompt()}</span><span class="cursor" aria-hidden="true"></span>` +
+  `<input class="cmd-in" type="text" aria-label="Type a command, or help for a list" placeholder="type help" ` +
+  `autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="go"></label>`;
+
+function renderTerminal(animate) {
+  const s = SHELLS[view];
+  const hadFocus = document.activeElement && document.activeElement.classList.contains("cmd-in");
+  let html = "", i = 0;
+  if (s.banner) html += `<div class="block" style="--i:${i++}"><pre>${esc(s.banner)}</pre></div>`;
+  for (const [cmd, out, cls] of s[tab]()) html += entry(s, cmd, out, cls, i++);
+  html += promptLine(s, i);
+  term.classList.remove("enter");
   term.innerHTML = html;
+  if (animate && !reduceMotion()) { void term.offsetWidth; term.classList.add("enter"); }
+  if (hadFocus) term.querySelector(".cmd-in").focus({ preventScroll: true });
 }
+
+// ---- plain document (both tabs; only the open one shows)
 
 function renderPlain() {
   const h2 = t => `<h2>${esc(t)}</h2><div class="rule" aria-hidden="true">${"-".repeat(t.length)}</div>`;
@@ -656,35 +1028,312 @@ function renderPlain() {
       `</li>`;
   }).join("");
 
+  const devices = DEVICES.map(d =>
+    `<li>${esc(d.name)}<span class="meta">${esc([d.type, d.details].filter(Boolean).join(". "))}</span></li>`
+  ).join("");
+
   plain.innerHTML =
-    `<section>${h2("About")}${ABOUT.map(p => `<p>${esc(p)}</p>`).join("")}</section>` +
-    `<section>${h2("Awards")}<ul class="rows">${awards}</ul></section>` +
-    `<section>${h2("Projects")}<ul class="projects">${projects}</ul></section>` +
-    `<section>${h2("Activities")}<ul class="bullets">${ACTIVITIES.map(a => `<li>${esc(a)}</li>`).join("")}</ul></section>`;
+    `<div class="pane" data-pane="about">` +
+      `<section>${h2("About")}${ABOUT.map(p => `<p>${esc(p)}</p>`).join("")}</section>` +
+      `<section>${h2("Awards")}<ul class="rows">${awards}</ul></section>` +
+      `<section>${h2("Projects")}<ul class="projects">${projects}</ul></section>` +
+      `<section>${h2("Activities")}<ul class="bullets">${ACTIVITIES.map(a => `<li>${esc(a)}</li>`).join("")}</ul></section>` +
+    `</div>` +
+    `<div class="pane" data-pane="devices" hidden>` +
+      `<section>${h2("Devices")}<ul class="projects">${devices}</ul></section>` +
+    `</div>`;
 }
 
-function show(view) {
-  if (!VIEWS.includes(view)) view = "powershell";
+// ---- typed commands
+
+const history_ = [];
+let histPos = 0;
+
+const COMMANDS = {
+  help: ["help", "get-help", "man", "?", "commands"],
+  about: ["about", "about-me", "aboutme"],
+  devices: ["devices", "my-devices", "mydevices", "gear"],
+  ls: ["ls", "dir", "get-childitem", "gci", "ll", "la"],
+  cat: ["cat", "type", "get-content", "gc", "more", "less", "head", "tail", "bat"],
+  fetch: ["fastfetch", "neofetch", "winfetch"],
+  play: ["play", "nullride", "game"],
+  open: ["start", "open", "xdg-open", "invoke-item", "ii", "start-process"],
+  cd: ["cd", "set-location", "chdir"],
+  pwd: ["pwd", "get-location"],
+  whoami: ["whoami"],
+  date: ["date", "get-date"],
+  echo: ["echo", "write-host", "write-output"],
+  clear: ["clear", "cls", "clear-host"],
+  history: ["history", "get-history"],
+  view: ["powershell", "pwsh", "bash", "plain"],
+  email: ["email", "mail", "contact"],
+  github: ["github"],
+  resume: ["resume", "cv"],
+  sudo: ["sudo"],
+  exit: ["exit", "logout"],
+  rm: ["rm", "del", "remove-item", "rmdir", "erase"]
+};
+const ALIAS = {};
+for (const [k, names] of Object.entries(COMMANDS)) names.forEach(n => { ALIAS[n] = k; });
+
+const HELP = [
+  ["about", "open the About Me tab"],
+  ["devices", "open the My Devices tab"],
+  ["ls", "list files"],
+  ["cat <file>", "print a file"],
+  ["fastfetch", "spec sheet"],
+  ["play", "play NULLRIDE"],
+  ["email, github, resume", "ways to reach me"],
+  ["powershell, bash, plain", "change the view"],
+  ["whoami, date, echo, history", ""],
+  ["clear", "clear the screen"]
+];
+
+const gamePage = () => (GAMES.find(g => isPage(g.play)) || {}).play;
+
+function fileArg(arg) {
+  return String(arg || "").replace(/^\.[\\/]/, "").toLowerCase();
+}
+
+function psNotFound(cmd) {
+  return span("k-err",
+    `${cmd} : The term '${cmd}' is not recognized as the name of a cmdlet, function, script file, or operable program. ` +
+    `Check the spelling of the name, or if a path was included, verify that the path is correct and try again.\n` +
+    `At line:1 char:1\n+ ${cmd}\n+ ${"~".repeat(cmd.length)}\n` +
+    `    + CategoryInfo          : ObjectNotFound: (${cmd}:String) [], CommandNotFoundException\n` +
+    `    + FullyQualifiedErrorId : CommandNotFoundException`);
+}
+
+function dirListing(name) {
+  const f = files(name);
+  const names = Object.keys(f).concat(gamePage() ? [gamePage()] : []).sort();
+  if (name !== "powershell") return { html: esc(names.join("  ")) };
+  const d = new Date(document.lastModified);
+  const date = `${d.getMonth() + 1}/${d.getDate()}/${d.getFullYear()}`;
+  const time = d.toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" });
+  const size = n => f[n] != null ? new Blob([f[n]]).size : 1082787;
+  const rows = names.map(n => "-a----" + `${date.padStart(10)}${time.padStart(10)}`.padStart(28) + String(size(n)).padStart(15) + " " + n);
+  return {
+    cls: "table",
+    html: esc(`\n    Directory: ${SHELLS.powershell.cwd()}\n\n\n` +
+      "Mode".padEnd(21) + "LastWriteTime" + "Length".padStart(15) + " Name\n" +
+      "----".padEnd(21) + "-------------" + "------".padStart(15) + " ----\n" + rows.join("\n"))
+  };
+}
+
+function exec(line) {
+  const ps = view === "powershell";
+  const parts = line.match(/"[^"]*"|'[^']*'|\S+/g) || [];
+  const word = (parts[0] || "").toLowerCase();
+  const args = parts.slice(1).map(a => a.replace(/^(["'])(.*)\1$/, "$2"));
+  const target = args.filter(a => a[0] !== "-").pop() || "";
+  const user = PROFILE.user;
+  const what = /nullride/i.test(word) ? "play" : ALIAS[word];
+
+  switch (what) {
+    case "help":
+      return { html: esc("Commands you can try:\n\n" + HELP.map(([c, d]) => "  " + c.padEnd(30) + d).join("\n") +
+        "\n\nUp and Down recall earlier commands. Tab completes names.") };
+    case "about":
+    case "devices":
+      return { after: () => setTab(what, true) };
+    case "ls":
+      return dirListing(view);
+    case "cat": {
+      if (!target) return { html: ps ? span("k-err", "Get-Content : Supply a path, for example: Get-Content about.txt") : esc("usage: cat <file>") };
+      const name = fileArg(target);
+      const f = files(view);
+      if (f[name] != null) return { html: esc(f[name]) };
+      if (gamePage() && name === gamePage().toLowerCase()) return { html: esc("That's a whole game (about 1 MB of it). Type play instead.") };
+      return { html: ps
+        ? span("k-err", `Get-Content : Cannot find path '${SHELLS.powershell.cwd()}\\${target}' because it does not exist.`)
+        : esc(`cat: ${target}: No such file or directory`) };
+    }
+    case "fetch":
+      return { html: fetchBlock(view), raw: true };
+    case "open":
+      if (!/nullride/i.test(target)) return { html: ps ? psNotFound(target || word) : esc(`${word}: ${target || "missing operand"}: cannot open`) };
+      // falls through to play
+    case "play": {
+      const page = gamePage();
+      if (!page) return { html: esc("No game here right now.") };
+      return { html: esc("Starting NULLRIDE..."), after: () => setTimeout(() => { location.href = page; }, 350) };
+    }
+    case "cd": {
+      const t = fileArg(target).replace(/\/$/, "");
+      if (!t || ["~", "..", "/", ".", "about"].includes(t)) return { after: () => setTab("about", true) };
+      if (t === "devices") return { after: () => setTab("devices", true) };
+      return { html: ps
+        ? span("k-err", `Set-Location : Cannot find path '${SHELLS.powershell.cwd()}\\${target}' because it does not exist.`)
+        : esc(`bash: cd: ${target}: No such file or directory`) };
+    }
+    case "pwd":
+      return { html: esc(ps ? `\nPath\n----\n${SHELLS.powershell.cwd()}\n` : SHELLS.bash.cwd()) };
+    case "whoami":
+      return { html: esc(ps ? `${FETCH.powershell.host}\\${user}` : user) };
+    case "date": {
+      const d = new Date();
+      if (ps) return { html: esc("\n" + d.toLocaleString("en-US", { weekday: "long", year: "numeric", month: "long", day: "numeric", hour: "numeric", minute: "2-digit", second: "2-digit" }).replace(" at ", " ") + "\n") };
+      const tz = (d.toLocaleTimeString("en-US", { timeZoneName: "short" }).split(" ").pop()) || "";
+      const pad = n => String(n).padStart(2, "0");
+      const day = d.toLocaleDateString("en-US", { weekday: "short" }), mon = d.toLocaleDateString("en-US", { month: "short" });
+      return { html: esc(`${day} ${mon} ${String(d.getDate()).padStart(2)} ${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())} ${tz} ${d.getFullYear()}`) };
+    }
+    case "echo":
+      return { html: esc(args.join(" ")) };
+    case "clear":
+      return { after: clearTerm };
+    case "history":
+      return { html: esc(history_.map((c, k) => String(k + 1).padStart(5) + "  " + c).join("\n")) };
+    case "view": {
+      const v = word === "pwsh" ? "powershell" : word;
+      return { after: () => setView(v, true) };
+    }
+    case "email":
+      return { html: link("mailto:" + emailAddr(), emailAddr()) };
+    case "github":
+      return { html: link(githubUrl(), shortUrl(githubUrl())) };
+    case "resume": {
+      const r = SIDEBAR.links.find(l => l.download);
+      return { html: r ? link(r.href, r.text) : esc("No resume here yet.") };
+    }
+    case "sudo":
+      return { html: ps ? psNotFound("sudo") : esc(`[sudo] password for ${user}: \n${user} is not in the sudoers file.  This incident will be reported.`) };
+    case "exit":
+      return { after: () => renderTerminal(true) };
+    case "rm": {
+      const t = target || "file";
+      return { html: ps
+        ? span("k-err", `Remove-Item : Access to the path '${SHELLS.powershell.cwd()}\\${t}' is denied.`)
+        : esc(`rm: cannot remove '${t}': Permission denied`) };
+    }
+  }
+  return { html: ps
+    ? psNotFound(parts[0]) + "\n" + span("k-dim", "Type help to see what works here.")
+    : esc(`${parts[0]}: command not found`) };
+}
+
+function run(input) {
+  const s = SHELLS[view];
+  const line = input.value.trim();
+  if (line && history_[history_.length - 1] !== line) history_.push(line);
+  histPos = history_.length;
+  const res = line ? exec(line) : {};
+  if (!res.after || res.html) {
+    const out = res.html == null ? "" : res.raw ? res.html : pre(res.html, res.cls);
+    input.closest(".prompt-line").insertAdjacentHTML("beforebegin", entry(s, line, out, "raw", null, " typed"));
+  }
+  input.value = "";
+  input.closest(".prompt-line").classList.remove("has-text");
+  if (res.after) res.after();
+  const p = term.querySelector(".prompt-line");
+  if (p) p.scrollIntoView({ block: "nearest" });
+}
+
+function clearTerm() {
+  term.classList.remove("enter");
+  term.querySelectorAll(".block").forEach(b => b.remove());
+}
+
+function complete(value) {
+  const m = value.match(/^(\s*)(\S*)(\s+)?(.*)$/);
+  if (!m) return null;
+  const names = m[3] ? Object.keys(files(view)) : Object.keys(ALIAS).filter(n => /^[a-z]/.test(n));
+  const part = (m[3] ? m[4] : m[2]).toLowerCase();
+  if (!part) return null;
+  const hits = names.filter(n => n.startsWith(part));
+  if (hits.length !== 1) return null;
+  return m[3] ? `${m[1]}${m[2]}${m[3]}${hits[0]}` : `${m[1]}${hits[0]} `;
+}
+
+term.addEventListener("keydown", e => {
+  const input = e.target.closest(".cmd-in");
+  if (!input) return;
+  if (e.key === "Enter") { e.preventDefault(); run(input); }
+  else if (e.key === "ArrowUp" && history_.length) {
+    e.preventDefault();
+    histPos = Math.max(0, histPos - 1);
+    input.value = history_[histPos];
+  } else if (e.key === "ArrowDown" && history_.length) {
+    e.preventDefault();
+    histPos = Math.min(history_.length, histPos + 1);
+    input.value = history_[histPos] || "";
+  } else if (e.key === "Tab" && !e.shiftKey && input.value.trim()) {
+    const c = complete(input.value);
+    if (c) { e.preventDefault(); input.value = c; }
+  } else if ((e.key === "l" || e.key === "L") && e.ctrlKey) {
+    e.preventDefault();
+    clearTerm();
+  } else return;
+  input.closest(".prompt-line").classList.toggle("has-text", !!input.value);
+});
+
+term.addEventListener("input", e => {
+  if (e.target.classList.contains("cmd-in")) e.target.closest(".prompt-line").classList.toggle("has-text", !!e.target.value);
+});
+
+// With a mouse, clicking anywhere in the terminal puts the cursor in the prompt
+// (unless you were selecting text or clicked a link).
+term.addEventListener("click", e => {
+  if (!matchMedia("(pointer: fine)").matches) return;
+  if (e.target.closest("a, button, input, label")) return;
+  if (String(window.getSelection())) return;
+  const input = term.querySelector(".cmd-in");
+  if (input) input.focus({ preventScroll: true });
+});
+
+// ---- tabs and views
+
+function show(v, t, animate) {
+  view = VIEWS.includes(v) ? v : "powershell";
+  tab = TABS.includes(t) ? t : "about";
   root.setAttribute("data-view", view);
-  if (view !== "plain") renderTerminal(view);
-  document.querySelectorAll(".views button").forEach(b =>
-    b.setAttribute("aria-pressed", String(b.dataset.view === view)));
+
+  document.querySelectorAll('[role="tab"]').forEach(b => {
+    const on = b.dataset.tab === tab;
+    b.setAttribute("aria-selected", String(on));
+    b.tabIndex = on ? 0 : -1;
+  });
+  panel.setAttribute("aria-labelledby", "tab-" + tab);
+  document.querySelectorAll(".views button").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.view === view)));
+  btnsEl.innerHTML = SHELLS[view] ? SHELLS[view].buttons() : "";
+
+  plain.querySelectorAll(".pane").forEach(p => { p.hidden = p.dataset.pane !== tab; });
+  if (view !== "plain") renderTerminal(animate);
+
   themeColor.content = getComputedStyle(root).getPropertyValue("--page").trim();
   try { localStorage.setItem("view", view); } catch (e) { /* storage blocked */ }
 }
 
+const writeHash = () => history.replaceState(null, "", "#" + view + (tab === "about" ? "" : "/" + tab));
+function setTab(t, keepFocus) { show(view, t, true); writeHash(); if (!keepFocus) $("tab-" + tab).focus(); }
+function setView(v) { show(v, tab, true); writeHash(); }
+
+document.querySelector(".tabs").addEventListener("click", e => {
+  const b = e.target.closest('[role="tab"]');
+  if (b && b.dataset.tab !== tab) setTab(b.dataset.tab, true);
+});
+document.querySelector(".tabs").addEventListener("keydown", e => {
+  const i = TABS.indexOf(tab);
+  const n = { ArrowRight: i + 1, ArrowLeft: i - 1, Home: 0, End: TABS.length - 1 }[e.key];
+  if (n === undefined) return;
+  e.preventDefault();
+  setTab(TABS[(n + TABS.length) % TABS.length]);
+});
 document.querySelector(".views").addEventListener("click", e => {
   const b = e.target.closest("button");
-  if (!b) return;
-  show(b.dataset.view);
-  history.replaceState(null, "", "#" + b.dataset.view);
+  if (b && b.dataset.view !== view) setView(b.dataset.view);
 });
 
-window.addEventListener("hashchange", () => show(location.hash.slice(1)));
+window.addEventListener("hashchange", () => {
+  const parts = location.hash.slice(1).toLowerCase().split("/");
+  show(parts.find(p => VIEWS.includes(p)) || view, parts.find(p => TABS.includes(p)) || "about", true);
+});
 
 renderSide();
+renderGameLink();
 renderPlain();
-show(root.getAttribute("data-view"));
+show(view, location.hash.slice(1).toLowerCase().split("/").find(p => TABS.includes(p)) || "about", true);
 </script>
 <!-- GoatCounter visit stats. Pinned version + integrity hash: the browser refuses to run it if it was changed. -->
 <script data-goatcounter="https://ishanbojja.goatcounter.com/count"
