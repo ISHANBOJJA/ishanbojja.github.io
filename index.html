@@ -1,26 +1,5 @@
 <!doctype html>
 <html lang="en" data-view="powershell">
-<script type="application/ld+json">
-{
-  "@context": "https://schema.org",
-  "@type": "ProfilePage",
-  "@id": "https://ishanbojja.github.io/#profilepage",
-  "url": "https://ishanbojja.github.io/",
-  "name": "Ishan Bojja",
-  "mainEntity": {
-    "@type": "Person",
-    "@id": "https://ishanbojja.github.io/#person",
-    "name": "Ishan Bojja",
-    "alternateName": "Ishan Reddy Bojja",
-    "url": "https://ishanbojja.github.io/",
-    "image": "https://ishanbojja.github.io/me.jpg",
-    "description": "Bioinformatics and machine learning.",
-    "knowsAbout": ["Bioinformatics", "Machine learning"],
-    "award": "2026 Thermo Fisher Scientific Junior Innovators Challenge, Top 300",
-    "sameAs": ["https://github.com/ISHANBOJJA"]
-  }
-}
-</script>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -59,8 +38,6 @@
   html[data-view="powershell"] {
     color-scheme: dark;
     --page: #10141b;
-    --glow-a: rgba(0, 120, 212, .20);
-    --glow-b: rgba(0, 183, 195, .09);
     --ui: #e3e6eb;
     --ui-dim: #8a929e;
     --ui-font: "Segoe UI Variable Text", "Segoe UI", system-ui, -apple-system, sans-serif;
@@ -89,8 +66,6 @@
   html[data-view="bash"] {
     color-scheme: dark;
     --page: #1a1819;
-    --glow-a: rgba(233, 84, 32, .12);
-    --glow-b: rgba(119, 33, 111, .20);
     --ui: #e7e4e6;
     --ui-dim: #8f8a8d;
     --ui-font: Ubuntu, system-ui, sans-serif;
@@ -155,17 +130,6 @@
     font-size: var(--size);
     line-height: var(--lh);
   }
-  /* soft light on the "desktop" behind the window (plain view has none) */
-  body::before {
-    content: "";
-    position: fixed;
-    inset: 0;
-    z-index: -1;
-    pointer-events: none;
-    background:
-      radial-gradient(70vmax 48vmax at 0% 0%, var(--glow-a, transparent), transparent 70%),
-      radial-gradient(60vmax 44vmax at 100% 100%, var(--glow-b, transparent), transparent 70%);
-  }
 
   a {
     color: inherit;
@@ -178,7 +142,7 @@
     outline-offset: 2px;
   }
 
-  /* layout: game link above the sidebar, sidebar lines up with the window */
+  /* layout: sidebar lines up with the window */
 
   .layout {
     --side: 236px;
@@ -187,28 +151,10 @@
     margin: 0 auto;
     display: grid;
     grid-template-columns: var(--side) minmax(0, 1fr);
-    grid-template-areas:
-      "game ."
-      "side main";
+    grid-template-areas: "side main";
     column-gap: var(--gap);
   }
   main { grid-area: main; min-width: 0; }
-
-  /* small link to the browser game, top left */
-  .game-nav { grid-area: game; margin-bottom: 12px; }
-  .game {
-    color: var(--ui-dim);
-    font: 13px / 1.4 var(--ui-font);
-    text-decoration-color: color-mix(in srgb, currentColor 40%, transparent);
-  }
-  .game::before {
-    content: "\25B6";
-    content: "\25B6" / "";
-    display: inline-block;
-    margin-right: 6px;
-    font-size: .75em;
-  }
-  .game:hover { color: var(--ui); text-decoration-color: currentColor; }
 
   /* sidebar */
 
@@ -548,7 +494,7 @@
     .layout {
       max-width: var(--width);
       grid-template-columns: minmax(0, 1fr);
-      grid-template-areas: "game" "side" "main";
+      grid-template-areas: "side" "main";
     }
     .side {
       position: static;
@@ -605,7 +551,7 @@
       --lh: 1.45;
     }
     body { padding: 0; }
-    body::before, .photo, .game-nav, .strip, .term { display: none !important; }
+    .photo, .strip, .term { display: none !important; }
     .layout { display: block; max-width: none; }
     .side { position: static; margin-bottom: 2em; }
     .win { overflow: visible; background: none; box-shadow: none; border-radius: 0; }
@@ -614,11 +560,31 @@
     .plain .pane[hidden] { display: block; margin-top: 2em; }
   }
 </style>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "ProfilePage",
+  "@id": "https://ishanbojja.github.io/#profilepage",
+  "url": "https://ishanbojja.github.io/",
+  "name": "Ishan Bojja",
+  "mainEntity": {
+    "@type": "Person",
+    "@id": "https://ishanbojja.github.io/#person",
+    "name": "Ishan Bojja",
+    "alternateName": "Ishan Reddy Bojja",
+    "url": "https://ishanbojja.github.io/",
+    "image": "https://ishanbojja.github.io/me.jpg",
+    "description": "Bioinformatics and machine learning.",
+    "knowsAbout": ["Bioinformatics", "Machine learning"],
+    "award": "2026 Thermo Fisher Scientific Junior Innovators Challenge, Top 300",
+    "sameAs": ["https://github.com/ISHANBOJJA"]
+  }
+}
+</script>
 </head>
 <body>
 
 <div class="layout">
-  <nav class="game-nav" aria-label="Game"><a class="game" id="game" href="nullride.html">Play NULLRIDE</a></nav>
   <aside class="side" id="side" aria-label="Profile"></aside>
 
   <main>
@@ -719,7 +685,7 @@ const ACTIVITIES = [
   "Instructor, summer coding camp, 2026. 35 students, co-taught."
 ];
 
-// Browser game, shown as a small link at the top left.
+// Browser game, opened with the "play" command in the terminal.
 // "play" is a page in this repo, next to index.html.
 const GAMES = [
   {
@@ -774,7 +740,6 @@ const TABS = ["about", "devices"];
 const root = document.documentElement;
 const $ = id => document.getElementById(id);
 const side = $("side");
-const gameLink = $("game");
 const term = $("term");
 // Not id="plain": the #plain link would scroll the page down to it.
 const plain = $("doc");
@@ -800,7 +765,7 @@ const shortUrl = u => u.replace(/^https?:\/\/(www\.)?/i, "").replace(/\/$/, "");
 const cell = (r, c) => String(r[c] == null ? "" : r[c]);
 
 
-// ---- sidebar and game link
+// ---- sidebar
 
 function renderSide() {
   const initials = PROFILE.name.split(/\s+/).map(w => w[0]).join("").slice(0, 2).toUpperCase();
@@ -823,14 +788,6 @@ function renderSide() {
   // A missing photo falls back to initials instead of a broken image icon.
   const img = side.querySelector(".photo img");
   if (img) img.addEventListener("error", () => img.remove());
-}
-
-function renderGameLink() {
-  const g = GAMES.find(x => isPage(x.play));
-  if (!g) { gameLink.parentElement.hidden = true; return; }
-  gameLink.href = g.play;
-  gameLink.textContent = "Play " + g.title;
-  if (g.about) gameLink.title = g.about;
 }
 
 // ---- terminal output
@@ -1352,7 +1309,6 @@ window.addEventListener("hashchange", () => {
 });
 
 renderSide();
-renderGameLink();
 renderPlain();
 show(view, location.hash.slice(1).toLowerCase().split("/").find(p => TABS.includes(p)) || "about", true);
 </script>
