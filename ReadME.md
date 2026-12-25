@@ -8,6 +8,7 @@ Ishan Bojja, born 2013. Background in STEM (Bioinformatics). Aspirations towards
 - California Seal of the Senate in 2025
 - Greater San Diego Science and Engineering Fair Gold Categorical in 2025 and 2026
 - Top 20 in CyberPatriot Semi-Finals
+- Top 3 in CyberPatriot State Round California
 
 **Projects**
 - Early Detection of Superficial Spreading Melanoma with Machine Learning - Ishan Bojja, Aadarsh Taleppady
